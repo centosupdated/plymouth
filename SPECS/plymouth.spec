@@ -7,7 +7,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.8.9
-Release: 0.10.20140113%{?dist}
+Release: 0.13.20140113%{?dist}
 License: GPLv2+
 Group: System Environment/Base
 Source0: http://freedesktop.org/software/plymouth/releases/%{name}-%{version}.tar.bz2
@@ -18,6 +18,7 @@ Source3: plymouth-update-initrd
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
+Requires: plymouth-core-libs = %{version}-%{release}
 Requires: system-logos
 Requires(post): plymouth-scripts
 Requires: initscripts >= 8.83-1
@@ -45,6 +46,8 @@ Patch5: fix-hide-splash.patch
 Patch6: ignore-early-fb-devices.patch
 Patch7: fix-ask-password-race.patch
 Patch8: serial-console-fixes.patch
+Patch9: fix-init-bin-sh.patch
+Patch10: resize-proc-cmdline-buffer.patch
 Patch99: colors.patch
 
 %description
@@ -90,6 +93,8 @@ used by graphical Plymouth splashes.
 Summary: Libraries and headers for writing Plymouth splash plugins
 Group: Development/Libraries
 Requires: %{name} = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 Requires: pkgconfig
 BuildRequires: pkgconfig(gtk+-2.0)
 
@@ -110,7 +115,8 @@ the system.
 Summary: Plymouth label plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 BuildRequires: pango-devel >= 1.21.0
 BuildRequires: cairo-devel
 
@@ -123,7 +129,8 @@ graphical boot splashes using pango and cairo.
 Summary: Plymouth "Fade-Throbber" plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 
 %description plugin-fade-throbber
 This package contains the "Fade-In" boot splash plugin for
@@ -147,7 +154,8 @@ while stars twinkle around the logo during system boot up.
 Summary: Plymouth "Throbgress" plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 Requires: plymouth-plugin-label
 
 %description plugin-throbgress
@@ -173,7 +181,8 @@ spins in the shape of an infinity sign.
 Summary: Plymouth "space-flares" plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 Requires: plymouth-plugin-label
 
 %description plugin-space-flares
@@ -198,7 +207,8 @@ Plymouth. It features a blue flamed sun with animated solar flares.
 Summary: Plymouth "two-step" plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 Requires: plymouth-plugin-label
 
 %description plugin-two-step
@@ -216,13 +226,14 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for CentOS Linux.
+Plymouth. It is the default theme for Red Hat Enterprise Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
 Group: System Environment/Base
 Requires: %{name} = %{version}-%{release}
-Requires: %{name}-libs = %{version}-%{release}
+Requires: %{name}-core-libs = %{version}-%{release}
+Requires: %{name}-graphics-libs = %{version}-%{release}
 
 %description plugin-script
 This package contains the "script" boot splash plugin for
@@ -262,6 +273,8 @@ Plymouth. It features a small spinner on a dark background.
 %patch6 -p1 -b .ignore-early-fb-devices
 %patch7 -p1 -b .fix-ask-password-race
 %patch8 -p1 -b .serial-console-fixes
+%patch9 -p1 -b .fix-init-bin-sh
+%patch10 -p1 -b .resize-proc-cmdline-buffer
 %patch99 -p1 -b .colors
 
 # Change the default theme
@@ -526,8 +539,17 @@ fi
 %defattr(-, root, root)
 
 %changelog
-* Fri Jun 27 2014 Johnny Hughes <johnny@centos.org> 0.8.9-0.10.20140113.el7.centos
-- Roll in Branding Change in the SPEC
+* Fri Oct 10 2014 Ray Strode <rstrode@redhat.com> 0.8.9-0.13.20140113
+- Resize /proc/cmdline buffer to quash coverity message
+  Related: #1085094
+
+* Fri Oct 10 2014 Ray Strode <rstrode@redhat.com> 0.8.9-0.12.20140113
+- Fix init=/bin/sh with encrypted root fs
+  Resolves: #1098332
+
+* Wed Oct 08 2014 Ray Strode <rstrode@redhat.com> 0.8.9-0.11.20140113
+- Add requires to appease rpmdiff
+  Resolves: #1085094
 
 * Thu Mar 06 2014 Ray Strode <rstrode@redhat.com> 0.8.9-0.10.20140113
 - more serial console fixes
