@@ -7,7 +7,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.8.9
-Release: 0.13.20140113%{?dist}
+Release: 0.24.20140113%{?dist}
 License: GPLv2+
 Group: System Environment/Base
 Source0: http://freedesktop.org/software/plymouth/releases/%{name}-%{version}.tar.bz2
@@ -48,6 +48,11 @@ Patch7: fix-ask-password-race.patch
 Patch8: serial-console-fixes.patch
 Patch9: fix-init-bin-sh.patch
 Patch10: resize-proc-cmdline-buffer.patch
+Patch11: cursor-fix.patch
+Patch12: ship-label-plugin-in-initrd.patch
+Patch13: fix-coldplug-detection.patch
+Patch14: ensure-output-gets-terminal.patch
+Patch15: activate-new-renderers.patch
 Patch99: colors.patch
 
 %description
@@ -226,7 +231,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for CentOS Linux.
+Plymouth. It is the default theme for Red Hat Enterprise Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
@@ -275,6 +280,11 @@ Plymouth. It features a small spinner on a dark background.
 %patch8 -p1 -b .serial-console-fixes
 %patch9 -p1 -b .fix-init-bin-sh
 %patch10 -p1 -b .resize-proc-cmdline-buffer
+%patch11 -p1 -b .cursor-fix
+%patch12 -p1 -b .ship-label-plugin-in-initrd
+%patch13 -p1 -b .fix-coldplug-detection
+%patch14 -p1 -b .ensure-output-gets-terminal
+%patch15 -p1 -b .activate-new-renderers
 %patch99 -p1 -b .colors
 
 # Change the default theme
@@ -539,8 +549,57 @@ fi
 %defattr(-, root, root)
 
 %changelog
-* Mon Mar  9 2015 Johnny Hughes <johnny@centos.org> 0.8.9-0.13.20140113
-- Roll in Branding Change in the SPEC
+* Fri Oct 23 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.24.20140113
+- Fix text plugins in the same way we fixed pixel plugins
+  Related: #1260705
+  Resolves: #1265646
+
+* Fri Oct 09 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.23.20140113
+- Fix details plugin race
+  Related: #1260705
+  Resolves: 1265646
+
+* Thu Sep 24 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.22.20140113
+- Fix password prompt on some machines
+  Resolves: #1260705
+
+* Tue Aug 11 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.21.20140113
+- Fix crash on minimal install
+  Related: #1159160
+
+* Tue Aug 04 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.20.20140113
+- Fix crash on s390
+  Resolves: 1250171
+  Related: #1244858
+
+* Tue Jul 28 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.19.20140113
+- Fix infinite loop at shutdown
+  Related: #1244858
+  Resolves: 1243793
+
+* Fri Jul 24 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.18.20140113
+- Don't instantiate drm renderer twice on some boots
+  Related: #1097174 1244858
+
+* Fri Jul 24 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.17.20140113
+- Fix up last commit to ensure serial consoles force details mode
+  Related: #1097174 1244858
+
+* Fri Jul 24 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.16.20140113
+- Ensure graphical special gets terminal even if drm driver isn't
+  boot_vga (more fixes for hyper-v)
+  Related: #1097174 1244858
+
+* Mon Jul 20 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.15.20140113
+- Ship label plugin in initrd
+  Resolves: #801932
+- Backport udev queue detection fix which may help missing password
+  prompt on hyper-v
+  Related: #1097174 1244858
+
+* Fri Jul 03 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.14.20140113
+- Fix hidden cursor after boot up on hyper-v
+  Resolves: #1097174
 
 * Fri Oct 10 2014 Ray Strode <rstrode@redhat.com> 0.8.9-0.13.20140113
 - Resize /proc/cmdline buffer to quash coverity message
