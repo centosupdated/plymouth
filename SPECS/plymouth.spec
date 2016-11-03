@@ -7,7 +7,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.8.9
-Release: 0.24.20140113%{?dist}
+Release: 0.26.20140113%{?dist}
 License: GPLv2+
 Group: System Environment/Base
 Source0: http://freedesktop.org/software/plymouth/releases/%{name}-%{version}.tar.bz2
@@ -53,6 +53,8 @@ Patch12: ship-label-plugin-in-initrd.patch
 Patch13: fix-coldplug-detection.patch
 Patch14: ensure-output-gets-terminal.patch
 Patch15: activate-new-renderers.patch
+Patch16: fix-progress-bar-colors.patch
+Patch17: fix-escape-key-for-media-check.patch
 Patch99: colors.patch
 
 %description
@@ -231,7 +233,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for CentOS Linux.
+Plymouth. It is the default theme for Red Hat Enterprise Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
@@ -285,6 +287,8 @@ Plymouth. It features a small spinner on a dark background.
 %patch13 -p1 -b .fix-coldplug-detection
 %patch14 -p1 -b .ensure-output-gets-terminal
 %patch15 -p1 -b .activate-new-renderers
+%patch16 -p1 -b .fix-progress-bar-colors
+%patch17 -p1 -b .fix-escape-key-for-media-check
 %patch99 -p1 -b .colors
 
 # Change the default theme
@@ -549,8 +553,17 @@ fi
 %defattr(-, root, root)
 
 %changelog
-* Thu Nov 19 2015 CentOS Sources <bugs@centos.org> - 0.8.9-0.24.20140113.el7.centos
-- Roll in Branding Change in the SPEC
+* Fri Jul 01 2016 Ray Strode <rstrode@redhat.com> - 0.8.9-0.26.20140113
+- Fix color of text progress bar
+  Related: #1167735
+- Fix escape key during media check of live image
+  Resolves: #1167735
+
+* Wed May 25 2016 Ray Strode <rstrode@redhat.com> - 0.8.9-0.25.20140113
+- Read OS string from PRETTY_NAME instead of REDHAT_BUGZILLA_PRODUCT
+  again, this time munging it to get rid of parts we want to hide.
+  Related: #911553
+  Resolves: #1306543
 
 * Fri Oct 23 2015 Ray Strode <rstrode@redhat.com> 0.8.9-0.24.20140113
 - Fix text plugins in the same way we fixed pixel plugins
