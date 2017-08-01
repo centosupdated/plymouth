@@ -236,7 +236,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for Red Hat Enterprise Linux.
+Plymouth. It is the default theme for CentOS Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
@@ -562,6 +562,9 @@ fi
 %defattr(-, root, root)
 
 %changelog
+* Mon Jul 31 2017 CentOS Sources <bugs@centos.org> - 0.8.9-0.28.20140113.el7.centos
+- Roll in Branding Change in the SPEC
+
 * Thu May 11 2017 Ray Strode <rstrode@redhat.com> - 0.8.9-0.28.20140113
 - Don't change file mode of boot.log.  Instead, remember what mode
   the admin set it to.
