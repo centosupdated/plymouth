@@ -476,9 +476,6 @@ fi
 %files system-theme
 
 %changelog
-* Tue May 07 2019 CentOS Sources <bugs@centos.org> - 0.9.3-12.el8.centos
-- Apply debranding changes
-
 * Fri Feb 08 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-12
 - Make /var/log/boot.log more modular
   Resolves: #1658026
