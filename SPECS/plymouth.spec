@@ -501,6 +501,9 @@ fi
 %defattr(-, root, root)
 
 %changelog
+* Fri Nov 01 2019 CentOS Sources <bugs@centos.org> - 0.8.9-0.33.20140113.el7.centos
+- Roll in Branding Change in the SPEC
+
 * Thu Aug 29 2019 Ray Strode <rstrode@redhat.com> - 0.8.9-0.33.20140113
 - Address crash during upgrade
   Resolves: #1581197
