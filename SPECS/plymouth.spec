@@ -241,7 +241,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for Red Hat Enterprise Linux.
+Plymouth. It is the default theme for CentOS Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
