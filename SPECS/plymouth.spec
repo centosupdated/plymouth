@@ -479,6 +479,9 @@ fi
 %files system-theme
 
 %changelog
+* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 0.9.3-15.el8.centos
+- Apply debranding changes
+
 * Fri Sep 06 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-15
 - Fix udev activation race
   Resolves: #1661880
