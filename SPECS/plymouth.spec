@@ -482,6 +482,9 @@ fi
 %files system-theme
 
 %changelog
+* Tue Jan 21 2020 CentOS Sources <bugs@centos.org> - 0.9.3-16.el8.centos
+- Apply debranding changes
+
 * Tue Dec 10 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-16
 - ship fonts in initrd
   Resolves: #1702764
