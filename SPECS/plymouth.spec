@@ -16,7 +16,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.3
-Release: 15%{?snapshot_rel}%{?dist}
+Release: 16%{?snapshot_rel}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -54,7 +54,10 @@ Patch26: 0006-boot-server-free-the-argument-and-triggers.patch
 Patch31: 0001-logger-Add-a-separator-between-different-boot-logs.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1661880
-#Patch41: 0001-device-manager-don-t-watch-for-udev-events-when-deac.patch
+Patch41: 0001-device-manager-don-t-watch-for-udev-events-when-deac.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1702764
+Patch51: ship-label-plugin-in-initrd.patch
 
 BuildRequires: pkgconfig(libdrm)
 BuildRequires: pkgconfig(libudev)
@@ -479,8 +482,10 @@ fi
 %files system-theme
 
 %changelog
-* Tue Nov 05 2019 CentOS Sources <bugs@centos.org> - 0.9.3-15.el8.centos
-- Apply debranding changes
+* Tue Dec 10 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-16
+- ship fonts in initrd
+  Resolves: #1702764
+- fix unapplied patch
 
 * Fri Sep 06 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-15
 - Fix udev activation race
