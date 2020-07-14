@@ -3,61 +3,29 @@
 %global plymouth_libdir %{_libdir}
 %global plymouth_initrd_file /boot/initrd-plymouth.img
 
-# Set to 1 if building from snapshots.
-%global snapshot_build 0
-
-%if %{snapshot_build}
-%global snapshot_date 20160620
-%global snapshot_hash 0e65b86c
-%global snapshot_rel  %{?snapshot_date}git%{?snapshot_hash}
-%endif
-
+%global commit 1e36e303e08ba425fecbcff4dde22c8ee936638c
+%global commitdate 20200615
+%global shortcommit %(c=%{commit}; echo ${c:0:7})
 
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
-Version: 0.9.3
-Release: 16%{?snapshot_rel}%{?dist}
+Version: 0.9.4
+Release: 1.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
 
-Source0: http://freedesktop.org/software/plymouth/releases/%{name}-%{version}.tar.xz
+Source0: https://gitlab.freedesktop.org/plymouth/plymouth/-/archive/%{commit}/%{name}-%{commit}.tar.bz2
 Source1: boot-duration
 Source2: charge.plymouth
 Source3: plymouth-update-initrd
 Source4: bootlog
 
-# Patches from upstream git for rotated-display support
-# https://bugs.freedesktop.org/show_bug.cgi?id=104714
-# These can all be dropped on the next rebase
-Patch1: 0001-device-manager-drop-superfluous-create_pixel_display.patch
-Patch2: 0002-main-Do-not-update-the-display-on-backspace-when-the.patch
-Patch3: 0003-pixel-buffer-Add-the-concept-of-device-rotation.patch
-Patch4: 0004-drm-Check-for-panel-orientation-connector-property.patch
-Patch5: 0005-drm-Reset-primary-plane-rotation-to-DRM_MODE_ROTATE_.patch
-Patch6: 0006-pixel-buffer-switch-device-rotation-to-an-enum.patch
-Patch7: 0007-terminal-add-include-for-sysmacros.h.patch
-
-# Patches to handle text mode situations better
-Patch10: 0001-device-manager-skip-graphical-renderer-setup-when-de.patch
-Patch11: 0001-device-manager-fall-back-to-text-mode-if-graphical-d.patch
-
-# Coverity fixes
-Patch21: 0001-populate-initrd-drop-unused-local-variable.patch
-Patch22: 0002-boot-splash-fix-memory-leak-in-error-path.patch
-Patch23: 0003-event-loop-fix-leak-in-error-path.patch
-Patch24: 0004-key-file-ply_key_file_get_value-returns-duplicated-m.patch
-Patch25: 0005-script-fix-various-memory-leaks.patch
-Patch26: 0006-boot-server-free-the-argument-and-triggers.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1658026
-Patch31: 0001-logger-Add-a-separator-between-different-boot-logs.patch
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1661880
-Patch41: 0001-device-manager-don-t-watch-for-udev-events-when-deac.patch
+Patch10001: 0001-Revert-throbgress-Remove-the-throbgress-plugin.patch
+Patch10002: 0002-throbgress-update-for-api-change.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1702764
-Patch51: ship-label-plugin-in-initrd.patch
+Patch20001: ship-label-plugin-in-initrd.patch
 
 BuildRequires: pkgconfig(libdrm)
 BuildRequires: pkgconfig(libudev)
@@ -67,8 +35,12 @@ BuildRequires: libxslt, docbook-style-xsl
 BuildRequires: pkgconfig(gtk+-3.0)
 BuildRequires: pango-devel >= 1.21.0
 BuildRequires: cairo-devel
+BuildRequires: gcc libtool git
+BuildRequires: gettext-devel
+BuildRequires: intltool
 
 Requires(post): plymouth-scripts
+Suggests: logrotate
 
 %description
 Plymouth provides an attractive graphical boot animation in
@@ -221,7 +193,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for Red Hat Enterprise Linux.
+Plymouth. It was the default theme for Red Hat Enterprise Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
@@ -257,10 +229,11 @@ This package contains the "spinner" boot splash theme for
 Plymouth. It features a small spinner on a dark background.
 
 %prep
-%autosetup -p1
+%autosetup -S git -p1 -n %{name}-%{commit}
+autoreconf --force --install --symlink -Wno-portability
 
 # Change the default theme
-sed -i -e 's/spinner/charge/g' src/plymouthd.defaults
+sed -i -e 's/spinner/bgrt/g' src/plymouthd.defaults
 
 %build
 %configure --enable-tracing --disable-tests                      \
@@ -271,33 +244,30 @@ sed -i -e 's/spinner/charge/g' src/plymouthd.defaults
            --disable-gdm-transition                              \
            --enable-systemd-integration                          \
            --without-system-root-install                         \
-           --without-log-viewer					 \
-           --without-rhgb-compat-link                            \
-           --disable-libkms
-
-make
+           --without-rhgb-compat-link
+%make_build
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
-
-# Glow isn't quite ready for primetime
-rm -rf $RPM_BUILD_ROOT%{_datadir}/plymouth/glow/
-rm -f $RPM_BUILD_ROOT%{_libdir}/plymouth/glow.so
-
-find $RPM_BUILD_ROOT -name '*.a' -delete
+%make_install
+%find_lang %{name}
 find $RPM_BUILD_ROOT -name '*.la' -delete
+
+mkdir -p $RPM_BUILD_ROOT%{_localstatedir}/lib/plymouth
 
 mkdir -p $RPM_BUILD_ROOT%{_localstatedir}/lib/plymouth
 cp $RPM_SOURCE_DIR/boot-duration $RPM_BUILD_ROOT%{_datadir}/plymouth/default-boot-duration
 cp -f $RPM_SOURCE_DIR/plymouth-update-initrd $RPM_BUILD_ROOT%{_libexecdir}/plymouth
 
-# Add charge, our new default
+# Add charge, our old default
 mkdir -p $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/charge
 cp %{SOURCE2} $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/charge
 cp $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow/{box,bullet,entry,lock}.png $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/charge
 
 # Drop glow, it's not very Fedora-y
 rm -rf $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow
+
+# add in the watermark to spinner and bgrt
+(cd $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/spinner; ln -sf ../charge/watermark.png)
 
 install -d -m 755 $RPM_BUILD_ROOT%{_sysconfdir}/logrotate.d
 install -p -m 644 $RPM_SOURCE_DIR/bootlog $RPM_BUILD_ROOT%{_sysconfdir}/logrotate.d/bootlog
@@ -330,6 +300,15 @@ if [ $1 -eq 0 ]; then
     fi
 fi
 
+%post theme-spinner
+export PLYMOUTH_PLUGIN_PATH=%{_libdir}/plymouth/
+# On upgrades replace charge with the new bgrt default
+if [ $1 -eq 2 ]; then
+    if [ "$(%{_sbindir}/plymouth-set-default-theme)" == "charge" ]; then
+        %{_sbindir}/plymouth-set-default-theme bgrt
+    fi
+fi
+
 %postun theme-spinner
 export LIB=%{_lib}
 if [ $1 -eq 0 ]; then
@@ -346,16 +325,6 @@ if [ $1 -eq 0 ]; then
     fi
 fi
 
-%post theme-charge
-export LIB=%{_lib}
-if [ $1 -eq 1 ]; then
-    %{_sbindir}/plymouth-set-default-theme charge
-else
-    if [ "$(%{_sbindir}/plymouth-set-default-theme)" == "solar" ]; then
-        %{_sbindir}/plymouth-set-default-theme charge
-    fi
-fi
-
 %postun theme-charge
 export LIB=%{_lib}
 if [ $1 -eq 0 ]; then
@@ -364,7 +333,7 @@ if [ $1 -eq 0 ]; then
     fi
 fi
 
-%files
+%files -f %{name}.lang
 %license COPYING
 %doc AUTHORS README
 %dir %{_datadir}/plymouth
@@ -438,21 +407,16 @@ fi
 %{_datadir}/plymouth/themes/fade-in/fade-in.plymouth
 
 %files theme-spinner
-%dir %{_datadir}/plymouth/themes/spinner
-%{_datadir}/plymouth/themes/spinner/*.png
-%{_datadir}/plymouth/themes/spinner/spinner.plymouth
+# bgrt is a variant of spinner with different settings in its .plymouth file
+%{_datadir}/plymouth/themes/bgrt
+%{_datadir}/plymouth/themes/spinner
 
 %files plugin-throbgress
 %{_libdir}/plymouth/throbgress.so
 
 %files theme-spinfinity
 %dir %{_datadir}/plymouth/themes/spinfinity
-%{_datadir}/plymouth/themes/spinfinity/box.png
-%{_datadir}/plymouth/themes/spinfinity/bullet.png
-%{_datadir}/plymouth/themes/spinfinity/entry.png
-%{_datadir}/plymouth/themes/spinfinity/lock.png
-%{_datadir}/plymouth/themes/spinfinity/throbber-[0-3][0-9].png
-%{_datadir}/plymouth/themes/spinfinity/spinfinity.plymouth
+%{_datadir}/plymouth/themes/spinfinity/*
 
 %files plugin-space-flares
 %{_libdir}/plymouth/space-flares.so
@@ -482,8 +446,9 @@ fi
 %files system-theme
 
 %changelog
-* Tue Jan 21 2020 CentOS Sources <bugs@centos.org> - 0.9.3-16.el8.centos
-- Apply debranding changes
+* Mon Jun 15 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-1.git1688935
+- Rebase to git snapshot
+  Resolves: #1688935
 
 * Tue Dec 10 2019 Ray Strode <rstrode@redhat.com> - 0.9.3-16
 - ship fonts in initrd
