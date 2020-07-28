@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 1.%{commitdate}git%{shortcommit}%{?dist}
+Release: 3.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -26,6 +26,9 @@ Patch10002: 0002-throbgress-update-for-api-change.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1702764
 Patch20001: ship-label-plugin-in-initrd.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1626342
+Patch30001: 0001-src-die-during-shutdown-with-everything-else.patch
 
 BuildRequires: pkgconfig(libdrm)
 BuildRequires: pkgconfig(libudev)
@@ -385,6 +388,7 @@ fi
 %{_libdir}/plymouth/renderers/drm*
 %{_libdir}/plymouth/renderers/frame-buffer*
 %{_libdir}/libply-splash-graphics.so.*
+%{_libexecdir}/plymouth/plymouthd-drm-escrow
 
 %files scripts
 %{_sbindir}/plymouth-set-default-theme
@@ -446,6 +450,10 @@ fi
 %files system-theme
 
 %changelog
+* Fri Jul 17 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-3.git1688935
+- Die at shutdown with everything else
+  Resolves: #1626342
+
 * Mon Jun 15 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-1.git1688935
 - Rebase to git snapshot
   Resolves: #1688935
