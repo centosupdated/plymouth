@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 3.%{commitdate}git%{shortcommit}%{?dist}
+Release: 4.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -450,6 +450,10 @@ fi
 %files system-theme
 
 %changelog
+* Mon Jul 20 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-4.git1688935
+- Fix one last bit of flicker in the shutdown path
+  Related: #1626342
+
 * Fri Jul 17 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-3.git1688935
 - Die at shutdown with everything else
   Resolves: #1626342
