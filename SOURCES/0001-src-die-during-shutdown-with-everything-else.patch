@@ -749,7 +749,7 @@ index b1d843b..bfede17 100644
 +		rm -f plymouth-poweroff.service                              \
 +		      plymouth-switch-root-initramfs.service &&              \
 +		$(LN_S) ../plymouth-poweroff.service &&                      \
-+		$(LN_S) ../plymouth-switch-root-initramf.services)
++		$(LN_S) ../plymouth-switch-root-initramfs.service)
  	(cd $(DESTDIR)$(SYSTEMD_UNIT_DIR)/halt.target.wants &&               \
 -		rm -f plymouth-halt.service &&                               \
 -		$(LN_S) ../plymouth-halt.service)
