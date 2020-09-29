@@ -7,7 +7,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.8.9
-Release: 0.33.20140113%{?dist}
+Release: 0.34.20140113%{?dist}
 License: GPLv2+
 Group: System Environment/Base
 Source0: http://freedesktop.org/software/plymouth/releases/%{name}-%{version}.tar.bz2
@@ -62,6 +62,7 @@ Patch19: 0001-Revert-Make-boot.log-world-readable-by-default.patch
 Patch20: 0001-device-manager-fall-back-to-text-mode-if-graphical-d.patch
 Patch21: 0001-ply-device-manager-Fix-race-causing-undesired-creati.patch
 Patch22: 0001-boot-splash-handle-update-coming-in-after-splash-is-.patch
+Patch23: 0001-main-drop-error-spooling.patch
 
 Patch99: colors.patch
 
@@ -241,7 +242,7 @@ Provides: plymouth(system-theme) = %{version}-%{release}
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
-Plymouth. It is the default theme for CentOS Linux.
+Plymouth. It is the default theme for Red Hat Enterprise Linux.
 
 %package plugin-script
 Summary: Plymouth "script" plugin
@@ -501,8 +502,9 @@ fi
 %defattr(-, root, root)
 
 %changelog
-* Tue Mar 31 2020 CentOS Sources <bugs@centos.org> - 0.8.9-0.33.20140113.el7.centos
-- Roll in Branding Change in the SPEC
+* Wed May 06 2020 Ray Strode <rstrode@redhat.com> - 0.8.9-0.34.20140113
+- Drop spool code to hide selinux problem
+  Resolves: #1705083
 
 * Thu Aug 29 2019 Ray Strode <rstrode@redhat.com> - 0.8.9-0.33.20140113
 - Address crash during upgrade
