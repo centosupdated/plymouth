@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 7.%{commitdate}git%{shortcommit}%{?dist}
+Release: 8.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -450,13 +450,9 @@ fi
 %files system-theme
 
 %changelog
-* Fri Sep 25 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-7.git1688935
-- Fix scriptlets to make sure "bgrt" gets set by default
-  Related: #1880509
-
-* Fri Sep 18 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-6.git1688935
+* Thu Jan 07 2021 Ray Strode <rstrode@redhat.com> - 0.9.4-8.git1688935
 - Add Recommends to pull in plymouth-theme-spinner
-  Resolves: #1880509
+  Resolves: #1907422
 
 * Mon Aug 24 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-5.git1688935
 - Fix typo in poweroff path
