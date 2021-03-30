@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 1.%{commitdate}git%{shortcommit}%{?dist}
+Release: 9.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -26,6 +26,9 @@ Patch10002: 0002-throbgress-update-for-api-change.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1702764
 Patch20001: ship-label-plugin-in-initrd.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1626342
+Patch30001: 0001-src-die-during-shutdown-with-everything-else.patch
 
 BuildRequires: pkgconfig(libdrm)
 BuildRequires: pkgconfig(libudev)
@@ -190,6 +193,8 @@ Group: System Environment/Base
 Requires: %{name}-plugin-two-step = %{version}-%{release}
 Requires(post): plymouth-scripts
 Provides: plymouth(system-theme) = %{version}-%{release}
+# This is our new default theme, so pull it in from the old default theme
+Recommends: %{name}-theme-spinner
 
 %description theme-charge
 This package contains the "charge" boot splash theme for
@@ -267,7 +272,7 @@ cp $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow/{box,bullet,entry,lock}.png $
 rm -rf $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/glow
 
 # add in the watermark to spinner and bgrt
-(cd $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/spinner; ln -sf ../charge/watermark.png)
+(cd $RPM_BUILD_ROOT%{_datadir}/plymouth/themes/spinner; ln -sf ../../../pixmaps/fedora-gdm-logo.png watermark.png)
 
 install -d -m 755 $RPM_BUILD_ROOT%{_sysconfdir}/logrotate.d
 install -p -m 644 $RPM_SOURCE_DIR/bootlog $RPM_BUILD_ROOT%{_sysconfdir}/logrotate.d/bootlog
@@ -300,13 +305,11 @@ if [ $1 -eq 0 ]; then
     fi
 fi
 
-%post theme-spinner
+%triggerin -n %{name}-theme-spinner -- %{name}-theme-charge > 0.9.4-5
 export PLYMOUTH_PLUGIN_PATH=%{_libdir}/plymouth/
 # On upgrades replace charge with the new bgrt default
-if [ $1 -eq 2 ]; then
-    if [ "$(%{_sbindir}/plymouth-set-default-theme)" == "charge" ]; then
-        %{_sbindir}/plymouth-set-default-theme bgrt
-    fi
+if [ "$(%{_sbindir}/plymouth-set-default-theme)" == "charge" ]; then
+    %{_sbindir}/plymouth-set-default-theme bgrt
 fi
 
 %postun theme-spinner
@@ -385,6 +388,7 @@ fi
 %{_libdir}/plymouth/renderers/drm*
 %{_libdir}/plymouth/renderers/frame-buffer*
 %{_libdir}/libply-splash-graphics.so.*
+%{_libexecdir}/plymouth/plymouthd-drm-escrow
 
 %files scripts
 %{_sbindir}/plymouth-set-default-theme
@@ -446,6 +450,27 @@ fi
 %files system-theme
 
 %changelog
+* Thu Jan 28 2021 Ray Strode <rstrode@redhat.com> - 0.9.4-9.git1688935
+- Fix watermark
+  Resolves: #1914930
+
+* Thu Jan 07 2021 Ray Strode <rstrode@redhat.com> - 0.9.4-8.git1688935
+- Add Recommends to pull in plymouth-theme-spinner
+  Resolves: #1907422
+
+* Mon Aug 24 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-5.git1688935
+- Fix typo in poweroff path
+  Resolves: #1871817
+  Related: #1626342
+
+* Mon Jul 20 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-4.git1688935
+- Fix one last bit of flicker in the shutdown path
+  Related: #1626342
+
+* Fri Jul 17 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-3.git1688935
+- Die at shutdown with everything else
+  Resolves: #1626342
+
 * Mon Jun 15 2020 Ray Strode <rstrode@redhat.com> - 0.9.4-1.git1688935
 - Rebase to git snapshot
   Resolves: #1688935
