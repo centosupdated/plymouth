@@ -5,7 +5,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.5
-Release: 4.%{commitdate}git%{shortcommit}%{?dist}
+Release: 5.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 
@@ -19,6 +19,7 @@ Source2: charge.plymouth
 # The only libply* user in Fedora outside this pkg is plymouth-theme-breeze
 # and that does not need the removed symbols.
 Patch0: 0001-Revert-configure-bump-so-name.patch
+Patch1: ship-label-plugin-in-initrd.patch
 
 BuildRequires: make
 BuildRequires: gcc libtool git
@@ -401,6 +402,10 @@ fi
 
 
 %changelog
+* Mon Jan 31 2022 Ray Strode <rstrode@redhat.com> - 0.9.5-5.20210331git1ea1020
+- Ship label plugin in initramfs
+  Resolves: #2017138
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 0.9.5-4.20210331git1ea1020
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
