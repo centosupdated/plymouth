@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 10.%{commitdate}git%{shortcommit}%{?dist}
+Release: 10.%{commitdate}git%{shortcommit}%{?dist}.1
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -246,7 +246,7 @@ sed -i -e 's/spinner/bgrt/g' src/plymouthd.defaults
            --with-background-start-color-stop=0x0073B3           \
            --with-background-end-color-stop=0x00457E             \
            --with-background-color=0x3391cd                      \
-           --with-runtime-dir=/run                               \
+           --with-runtimedir=/run                                \
            --disable-gdm-transition                              \
            --enable-systemd-integration                          \
            --without-system-root-install                         \
@@ -450,6 +450,11 @@ fi
 %files system-theme
 
 %changelog
+* Wed Feb 23 2022 Ray Strode <rstrode@redhat.com> - 0.9.4-10.git1688935.1
+- Fix typo in --with-runtimedir argument to actually stop using
+  /var/run and instead use /run instead
+  Resolves: #2057275
+
 * Wed Aug 18 2021 Ray Strode <rstrode@redhat.com> - 0.9.4-10.git1688935
 - Stop using /var/run, just use /run instead
   Resolves: #1977446
