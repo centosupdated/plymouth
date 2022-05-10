@@ -10,7 +10,7 @@
 Summary: Graphical Boot Animation and Logger
 Name: plymouth
 Version: 0.9.4
-Release: 10.%{commitdate}git%{shortcommit}%{?dist}.1
+Release: 11.%{commitdate}git%{shortcommit}%{?dist}
 License: GPLv2+
 URL: http://www.freedesktop.org/wiki/Software/Plymouth
 Group: System Environment/Base
@@ -450,10 +450,10 @@ fi
 %files system-theme
 
 %changelog
-* Wed Feb 23 2022 Ray Strode <rstrode@redhat.com> - 0.9.4-10.git1688935.1
+* Tue Feb 22 2022 Ray Strode <rstrode@redhat.com> - 0.9.4-11.git1688935
 - Fix typo in --with-runtimedir argument to actually stop using
   /var/run and instead use /run instead
-  Resolves: #2057275
+  Resolves: #2056473
 
 * Wed Aug 18 2021 Ray Strode <rstrode@redhat.com> - 0.9.4-10.git1688935
 - Stop using /var/run, just use /run instead
