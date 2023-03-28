@@ -410,6 +410,9 @@ fi
 
 
 %changelog
+* Tue Mar 28 2023 CentOS Sources <bugs@centos.org> - 0.9.5-6.20210331git1ea1020.el9.centos
+- Apply debranding changes
+
 * Wed Nov 16 2022 Ray Strode <rstrode@redhat.com> - 0.9.5-6.20210331git%(c=%{commit}; echo ${c:0:7})
 - Backport simpledrm patches from upstream
   Resolves: #2104910
